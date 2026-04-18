@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SORT//LAB — Bubble vs Merge Complexity Analyzer</title>
+  <meta name="description" content="Compare Bubble Sort and Merge Sort time complexities interactively."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <div class="scanlines"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="hero-corner tl">┌─</div>
+    <div class="hero-corner tr">─┐</div>
+    <div class="hero-corner bl">└─</div>
+    <div class="hero-corner br">─┘</div>
+
+    <div class="hero-content">
+      <div class="sys-line">
+        <span class="sys-dot"></span>
+        <span class="sys-text">SORT//LAB v2.0 — ALGORITHM BENCHMARKING SUITE</span>
+        <span class="sys-dot"></span>
+      </div>
+      <h1>
+        <span class="h1-top">COMPLEXITY</span>
+        <span class="h1-main">ANALYZER<span class="cursor-blink">_</span></span>
+      </h1>
+      <p class="subtitle">
+        Feed the machine any sequence &mdash; watch <em class="tag-bubble">BUBBLE SORT</em> battle <em class="tag-merge">MERGE SORT</em> in real time.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Input Section -->
+    <section class="panel input-panel" id="input-section">
+      <div class="panel-title">
+        <span class="panel-label">// INPUT_ARRAY</span>
+        <span class="panel-rule"></span>
+      </div>
+
+      <div class="input-group">
+        <label for="number-input">
+          <span class="prompt-symbol">&gt;</span> Enter integers, comma or space separated:
+        </label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="number-input"
+            placeholder="64, 34, 25, 12, 22, 11, 90"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="analyze-btn" class="btn-run">
+            <span class="btn-text">RUN</span>
+            <span class="btn-arrow">▶</span>
+          </button>
+        </div>
+        <div class="quick-actions">
+          <span class="label">PRESETS:</span>
+          <button class="chip" id="gen-small">n=5 random</button>
+          <button class="chip" id="gen-medium">n=10 random</button>
+          <button class="chip" id="gen-large">n=20 random</button>
+          <button class="chip" id="gen-sorted">pre-sorted</button>
+          <button class="chip" id="gen-reverse">reversed</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+    </section>
+
+    <!-- Input Array Visualization -->
+    <section class="panel" id="array-display-section" style="display:none">
+      <div class="panel-title">
+        <span class="panel-label">// ARRAY_VISUALIZATION</span>
+        <span class="array-size-badge" id="array-size-badge"></span>
+        <span class="panel-rule"></span>
+      </div>
+      <div class="array-bars" id="input-bars"></div>
+      <div class="array-numbers" id="input-numbers"></div>
+    </section>
+
+    <!-- Results Grid -->
+    <section class="results-grid" id="results-section" style="display:none">
+
+      <!-- Bubble Sort Card -->
+      <div class="algo-card bubble-card">
+        <div class="algo-header">
+          <div class="algo-glyph bubble-glyph">BST</div>
+          <div class="algo-titles">
+            <h3>BUBBLE SORT</h3>
+            <p class="algo-tag">O(n²) — Quadratic</p>
+          </div>
+          <div class="algo-status" id="bubble-verdict"></div>
+        </div>
+
+        <div class="complexity-table">
+          <div class="complexity-row">
+            <span class="case-label best">BEST</span>
+            <span class="big-o">Ω(n)</span>
+            <span class="case-note">already sorted</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label avg">AVG</span>
+            <span class="big-o">Θ(n²)</span>
+            <span class="case-note">random input</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label worst">WORST</span>
+            <span class="big-o">O(n²)</span>
+            <span class="case-note">reverse sorted</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label space">MEM</span>
+            <span class="big-o">O(1)</span>
+            <span class="case-note">in-place</span>
+          </div>
+        </div>
+
+        <div class="stats-trio">
+          <div class="stat-cell">
+            <div class="stat-value" id="bubble-comparisons">—</div>
+            <div class="stat-label">COMPARISONS</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-cell">
+            <div class="stat-value" id="bubble-swaps">—</div>
+            <div class="stat-label">SWAPS</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-cell">
+            <div class="stat-value" id="bubble-time">—</div>
+            <div class="stat-label">n² =</div>
+          </div>
+        </div>
+
+        <div class="sorted-output">
+          <div class="output-label">OUTPUT // SORTED</div>
+          <div class="sorted-nums" id="bubble-sorted"></div>
+        </div>
+      </div>
+
+      <!-- Merge Sort Card -->
+      <div class="algo-card merge-card">
+        <div class="algo-header">
+          <div class="algo-glyph merge-glyph">MGS</div>
+          <div class="algo-titles">
+            <h3>MERGE SORT</h3>
+            <p class="algo-tag">O(n log n) — Linearithmic</p>
+          </div>
+          <div class="algo-status" id="merge-verdict"></div>
+        </div>
+
+        <div class="complexity-table">
+          <div class="complexity-row">
+            <span class="case-label best">BEST</span>
+            <span class="big-o">Ω(n log n)</span>
+            <span class="case-note">all cases</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label avg">AVG</span>
+            <span class="big-o">Θ(n log n)</span>
+            <span class="case-note">consistent</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label worst">WORST</span>
+            <span class="big-o">O(n log n)</span>
+            <span class="case-note">all cases</span>
+          </div>
+          <div class="complexity-row">
+            <span class="case-label space">MEM</span>
+            <span class="big-o">O(n)</span>
+            <span class="case-note">extra array</span>
+          </div>
+        </div>
+
+        <div class="stats-trio">
+          <div class="stat-cell">
+            <div class="stat-value" id="merge-comparisons">—</div>
+            <div class="stat-label">COMPARISONS</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-cell">
+            <div class="stat-value" id="merge-merges">—</div>
+            <div class="stat-label">MERGE OPS</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-cell">
+            <div class="stat-value" id="merge-time">—</div>
+            <div class="stat-label">n·log n =</div>
+          </div>
+        </div>
+
+        <div class="sorted-output">
+          <div class="output-label">OUTPUT // SORTED</div>
+          <div class="sorted-nums" id="merge-sorted"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Banner -->
+    <section class="panel comparison-panel" id="comparison-section" style="display:none">
+      <div class="panel-title">
+        <span class="panel-label">// HEAD_TO_HEAD</span>
+        <span class="panel-rule"></span>
+      </div>
+
+      <div class="comparison-bars">
+        <div class="cmp-row">
+          <span class="cmp-label"><span class="cmp-dot bbl-dot"></span>BST comparisons</span>
+          <div class="cmp-bar-wrap">
+            <div class="cmp-bar bubble-bar" id="bubble-bar"></div>
+          </div>
+          <span class="cmp-value" id="bubble-cmp-val">0</span>
+        </div>
+        <div class="cmp-row">
+          <span class="cmp-label"><span class="cmp-dot mgr-dot"></span>MGS comparisons</span>
+          <div class="cmp-bar-wrap">
+            <div class="cmp-bar merge-bar" id="merge-bar"></div>
+          </div>
+          <span class="cmp-value" id="merge-cmp-val">0</span>
+        </div>
+      </div>
+
+      <div class="winner-box" id="winner-box"></div>
+    </section>
+
+    <!-- Learn Section -->
+    <section class="panel learn-panel" id="learn-section">
+      <div class="panel-title">
+        <span class="panel-label">// HOW_IT_WORKS</span>
+        <span class="panel-rule"></span>
+      </div>
+      <div class="learn-grid">
+        <div class="learn-block bubble-learn">
+          <div class="learn-header">
+            <span class="learn-tag bbl-tag">BST</span>
+            <h4>Bubble Sort</h4>
+          </div>
+          <p>Repeatedly compares adjacent elements and swaps them if they're in the wrong order. The largest element "bubbles up" to the end each pass.</p>
+          <div class="pseudocode">
+<pre>for i in range(n):
+  for j in range(n-i-1):
+    if arr[j] > arr[j+1]:
+      swap(arr[j], arr[j+1])</pre>
+          </div>
+          <div class="pros-cons">
+            <div class="pro-item">✦ Simple to implement</div>
+            <div class="pro-item">✦ In-place — O(1) memory</div>
+            <div class="con-item">✗ Degrades fast with scale</div>
+            <div class="con-item">✗ O(n²) worst case</div>
+          </div>
+        </div>
+        <div class="learn-block merge-learn">
+          <div class="learn-header">
+            <span class="learn-tag mgr-tag">MGS</span>
+            <h4>Merge Sort</h4>
+          </div>
+          <p>Splits the array recursively until single elements remain, then merges sorted halves back together. Divide and conquer at its finest.</p>
+          <div class="pseudocode">
+<pre>def mergeSort(arr):
+  if len(arr) &lt;= 1: return arr
+  mid = len(arr) // 2
+  L = mergeSort(arr[:mid])
+  R = mergeSort(arr[mid:])
+  return merge(L, R)</pre>
+          </div>
+          <div class="pros-cons">
+            <div class="pro-item">✦ Guaranteed O(n log n)</div>
+            <div class="pro-item">✦ Scales to large datasets</div>
+            <div class="con-item">✗ Needs O(n) extra memory</div>
+            <div class="con-item">✗ More complex to implement</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Big-O Explainer -->
+    <section class="panel bigo-panel" id="bigo-section">
+      <div class="panel-title">
+        <span class="panel-label">// BIG_O_SPECTRUM</span>
+        <span class="panel-rule"></span>
+      </div>
+      <div class="bigo-grid">
+        <div class="bigo-item"><span class="bigo-label">O(1)</span><span class="bigo-desc">Constant</span></div>
+        <div class="bigo-item"><span class="bigo-label">O(log n)</span><span class="bigo-desc">Logarithmic</span></div>
+        <div class="bigo-item"><span class="bigo-label">O(n)</span><span class="bigo-desc">Linear</span></div>
+        <div class="bigo-item bigo-merge"><span class="bigo-label">O(n log n)</span><span class="bigo-desc bigo-merge-desc">↑ MERGE</span></div>
+        <div class="bigo-item bigo-bubble"><span class="bigo-label">O(n²)</span><span class="bigo-desc bigo-bubble-desc">↑ BUBBLE</span></div>
+        <div class="bigo-item"><span class="bigo-label">O(2ⁿ)</span><span class="bigo-desc">Exponential</span></div>
+      </div>
+      <p class="bigo-note">► Further right = slower growth. For large n, O(n log n) is <strong>orders of magnitude faster</strong> than O(n²).</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span class="footer-line">SORT//LAB</span>
+    <span class="footer-sep">///</span>
+    <span>Algorithm Complexity Analyzer</span>
+    <span class="footer-sep">///</span>
+    <span>Built for learning</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
